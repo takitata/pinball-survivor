@@ -1,0 +1,18 @@
+0: Lost K0 H0 D11/11 fast0 recall0
+1: Clear K25 H188 D12/37 fast0 recall0
+2: Clear K25 H308 D8/33 fast1 recall0
+3: Clear K25 H373 D15/40 fast0 recall0
+4: Clear K25 H362 D8/33 fast1 recall0
+5: Clear K25 H336 D20/45 fast0 recall0
+6: Clear K25 H506 D3/28 fast0 recall0
+7: Lost K4 H35 D10/15 fast0 recall0
+8: Clear K25 H254 D9/34 fast0 recall0
+9: Clear K25 H385 D12/37 fast0 recall0
+10: Clear K25 H267 D18/43 fast0 recall0
+11: Clear K25 H413 D36/61 fast0 recall0
+12: Clear K25 H256 D9/34 fast0 recall0
+13: Clear K25 H255 D13/38 fast0 recall0
+14: Clear K25 H276 D14/39 fast0 recall0
+Reward 1 OK
+Reward 2 OK
+Reward 5 OK

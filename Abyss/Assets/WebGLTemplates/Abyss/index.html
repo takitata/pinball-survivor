@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Abyss / Pinball Survivor</title>
+<style>
+body{margin:0;background:#040e1b;color:#60ffd1;font:600 18px system-ui;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+output{position:absolute;inset:45% 0;text-align:center;pointer-events:none}
+</style>
+<canvas id="game" tabindex="0"></canvas><output id="status">ABYSS</output>
+<script src="Build/{{{ LOADER_FILENAME }}}"></script>
+<script>
+const canvas=document.querySelector('canvas'),msg=document.querySelector('output');
+createUnityInstance(canvas,{
+ dataUrl:"Build/{{{ DATA_FILENAME }}}",
+ frameworkUrl:"Build/{{{ FRAMEWORK_FILENAME }}}",
+ codeUrl:"Build/{{{ CODE_FILENAME }}}",
+ streamingAssetsUrl:"StreamingAssets",companyName:"Abyss",productName:"Abyss",productVersion:"1",
+ devicePixelRatio:Math.min(2,window.devicePixelRatio||1)
+},p=>msg.textContent="ABYSS   "+Math.round(100*p)+"%").then(()=>{msg.remove();canvas.focus()}).catch(e=>msg.textContent=String(e));
+</script>
+</html>
