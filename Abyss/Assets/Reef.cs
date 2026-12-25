@@ -10,25 +10,29 @@ public class Piece {
  public Piece(Kind t,V start,V end,float r){type=t;a=start;b=end;radius=r;}
 }
 public static class Reef {
+ public const float Width=420, Height=680, Center=210, BallRadius=9, DrainY=666, OutlaneOffset=100;
  public static List<Piece> Layout(){
   var pieces=new List<Piece>();
   void Add(Kind kind,float x,float y,float r,float dx=0,float dy=0){
    V a=new V(x,y);
    pieces.Add(new Piece(kind,a,a+new V(dx,dy),r));
   }
+  // One mirrored construction: the line segments are both art and collision geometry.
+  // The only intentional asymmetry is the right-hand shooter lane.
   foreach(int s in new[]{-1,1}){
-   void Wall(float x,float y,float u,float v)=>Add(Kind.Rail,210+s*x,y,5,s*(u-x),v-y);
-   Wall(0,21,108,21); Wall(108,21,164,51); Wall(164,51,198,119);
-   Wall(198,119,198,463); Wall(198,463,198,665); Wall(165,488,160,530); Wall(160,530,98,567);
-   Wall(146,156,146,270); Wall(146,270,119,316);
-   Wall(137,401,103,472); Wall(103,472,131,461); Wall(131,461,137,401);
-   Add(s<0?Kind.Left:Kind.Right,210+s*98,567,9,-s*78,34);
-   Add(s<0?Kind.Heal:Kind.Guard,210+s*172,201,12);
-   Add(Kind.Pearl,210+s*86,144+(s+1)*21,24);
+   void Wall(float x,float y,float u,float v)=>Add(Kind.Rail,Center+s*x,y,5,s*(u-x),v-y);
+   Wall(0,24,110,24); Wall(110,24,152,35); Wall(152,35,183,65);
+   Wall(183,65,194,110); Wall(194,110,194,659);
+   Wall(155,488,150,535); Wall(150,535,98,565);
+   Wall(142,140,142,270); Wall(142,270,116,316);
+   Wall(136,391,100,463); Wall(100,463,127,452); Wall(127,452,136,391);
+   Add(s<0?Kind.Left:Kind.Right,Center+s*98,565,9,-s*78,34);
+   Add(s<0?Kind.Heal:Kind.Guard,Center+s*168,201,12);
+   Add(Kind.Pearl,Center+s*86,151,24);
   }
-  Add(Kind.Pearl,208,76,18);
-  Add(Kind.Enemy,210,278,34);
-  Add(Kind.Launch,381,397,9);
+  Add(Kind.Pearl,Center,81,18);
+  Add(Kind.Enemy,Center,278,34);
+  Add(Kind.Launch,Center+166,410,BallRadius);
   return pieces;
  }
 }

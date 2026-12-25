@@ -17,9 +17,10 @@ public class Dive {
  public int[] levels=new int[9];
  Random rng;
  int pearls;
- public int Stage=>kills/5+1;
- public int MaxLife=>80+18*kills+12*(kills%5);
- public int Damage=>10+2*(Stage-1)+3*(kills%5);
+ public int Stage=>Math.Min(5,kills/5+1);
+ public int Encounter=>Math.Min(5,kills-5*(Stage-1)+1);
+ public int MaxLife=>80+18*Math.Min(24,kills)+12*(Math.Min(24,kills)%5);
+ public int Damage=>10+2*(Stage-1)+3*(Encounter-1);
  public float clock=10,cool,time;
  public Action<V,string,int> effect;
  V origin,anchor,home;
@@ -37,7 +38,7 @@ public class Dive {
  }
  public void Fire(float power=1){
   if(state!=Mode.Play||!ready)return;
-  ready=false;vel=new V(-6, -820-320*power);air=stationary=0;
+  ready=false;power=Math.Clamp(power,0,1);vel=new V(-8-10*power,-820-320*power);air=stationary=0;anchor=pos;
   effect?.Invoke(pos,"DIVE",440);
  }
  public void Push(){
@@ -80,26 +81,28 @@ public class Dive {
   life-=amount;hits++;enemy.flash=.22f;
   effect?.Invoke(enemy.a,"-"+amount,520);
   if(life>0)return;
-  kills++;Return();clock=10;pearls=0;
+  kills++;effect?.Invoke(enemy.a,"DEFEATED",740);Return();clock=10;pearls=0;immune=0;
   if(kills==25){state=Mode.Clear;life=0;}
   else {life=MaxLife;Offer();}
  }
  void Hurt(int n,string why){
   int block=Math.Min(shield,n);shield-=block;hp=Math.Max(0,hp-n+block);
-  effect?.Invoke(new V(210,430),why+" -"+n,105);
+  effect?.Invoke(new V(Reef.Center,430),why+(block==n?" / BLOCK": " -"+(n-block)+" HP"),105);
   if(hp==0)state=Mode.Lost;
  }
  void Return(){
-  ready=true;pos=origin;vel=V.Zero;
+  ready=true;pos=origin;vel=V.Zero;air=stationary=0;anchor=origin;
  }
  public void Step(bool left,bool right){
   if(state!=Mode.Play)return;
-  time+=Dt;cool-=Dt;immune-=Dt;
+  time+=Dt;cool=Math.Max(0,cool-Dt);immune=Math.Max(0,immune-Dt);
+  float previous=clock;
   if((clock-=Dt)<=0){Hurt(Math.Max(1,Damage-armor),"BITE");clock=10;if(state!=Mode.Play)return;}
+  if(previous>2&&clock<=2)effect?.Invoke(enemy.a,"INCOMING",225);
   enemy.a=enemy.b=home+new V(48*(float)Math.Sin(time*(1.32+.12*(Stage-1))),4*(kills%5)*(float)Math.Sin(time*2));
   if(!ready){vel.Y+=930*Dt;pos+=vel*Dt;}
   foreach(var p in parts){
-   p.flash-=Dt;
+   p.flash=Math.Max(0,p.flash-Dt);
    V old=p.b;
    bool arm=arms.TryGetValue(p,out V rest);
    if(arm){
@@ -112,7 +115,7 @@ public class Dive {
    V d=p.b-p.a;
    float t=Math.Clamp(V.Dot(pos-p.a,d)/Math.Max(.001f,d.LengthSquared()),0,1);
    V offset=pos-p.a-d*t;
-   float dist=offset.Length(),limit=p.radius+9;
+   float dist=offset.Length(),limit=p.radius+Reef.BallRadius;
    if(dist>=limit)continue;
    if(p.type==Kind.Heal||p.type==Kind.Guard){
     if(p.flash<=0){
@@ -144,16 +147,17 @@ public class Dive {
    if(vel.LengthSquared()>1440000)vel=V.Normalize(vel)*1200;
   }
   if(ready)return;
-  if(pos.Y>668){
+  if(pos.Y>Reef.DrainY){
    drains++;
-   if(save>0&&Math.Abs(pos.X-210)>98){save--;effect?.Invoke(pos,"SAVED",780);}
+   if(save>0&&Math.Abs(pos.X-Reef.Center)>Reef.OutlaneOffset){save--;effect?.Invoke(pos,"SAVED",780);}
    else Hurt(13,"DRAIN");
    Return();return;
   }
   air+=Dt;stationary+=Dt;
   if(V.DistanceSquared(anchor,pos)>900){stationary=0;anchor=pos;}
-  if(stationary>2||air>55||pos.X<0||pos.X>420||pos.Y<0){
-   resets++;Return();effect?.Invoke(pos,"RECALL",370);
+  if(stationary>2||air>55||pos.X<0||pos.X>Reef.Width||pos.Y<0){
+   resets++;var at=pos;Return();effect?.Invoke(at,"RECALL",370);
   }
  }
 }
+

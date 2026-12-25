@@ -23,3 +23,34 @@ foreach(int n in new[]{1,2,5}){
  if(g.state!=Mode.Play||System.Linq.Enumerable.Sum(g.levels)!=n)throw new Exception("reward");
  Console.WriteLine($"Reward {n} OK");
 }
+
+
+// Regression checks for the rebuilt cabinet and its collision/scene design.
+var table=Reef.Layout();
+if(table.Count!=33)throw new Exception("fixture count");
+for(int i=0;i<15;i++){
+ var a=table[i];var b=table[i+15];
+ Kind mirrored=a.type==Kind.Left?Kind.Right:a.type==Kind.Heal?Kind.Guard:a.type;
+ if(b.type!=mirrored||a.a.X+b.a.X!=Reef.Width||a.b.X+b.b.X!=Reef.Width||a.a.Y!=b.a.Y||a.b.Y!=b.b.Y||a.radius!=b.radius)
+  throw new Exception("non-mirrored fixture "+i);
+}
+if(table[30].a.X!=Reef.Center||table[31].a.X!=Reef.Center)throw new Exception("center fixture moved");
+for(int i=0;i<=10;i++){
+ var g=new Dive(Reef.Layout(),42){state=Mode.Play};
+ float top=g.pos.Y,leftmost=g.pos.X;g.Fire(i/10f);
+ for(int j=0;j<240*12&&!g.ready&&g.state==Mode.Play;j++){
+  g.Step(false,false);top=Math.Min(top,g.pos.Y);leftmost=Math.Min(leftmost,g.pos.X);
+ }
+ if(top>=145||leftmost>=330)throw new Exception("launch did not enter playfield at power "+i);
+}
+foreach(bool outside in new[]{false,true}){
+ var g=new Dive(Reef.Layout(),42){state=Mode.Play,ready=false,save=1};
+ g.pos=new System.Numerics.Vector2(outside?50:Reef.Center,Reef.DrainY+1);
+ g.Step(false,false);
+ if(!g.ready||g.drains!=1||g.save!=(outside?0:1)||g.hp!=(outside?130:117))throw new Exception("outlane save");
+}
+var lastEnemy=new Dive(Reef.Layout(),42){state=Mode.Play,kills=24,life=1,ready=false};
+lastEnemy.pos=new System.Numerics.Vector2(210,236);lastEnemy.vel.Y=200;
+lastEnemy.Step(false,false);
+if(lastEnemy.state!=Mode.Clear||lastEnemy.Stage!=5||lastEnemy.Encounter!=5||lastEnemy.life!=0)throw new Exception("final goal");
+Console.WriteLine("Mirrored cabinet, launch range, outlane save and clear state OK");
